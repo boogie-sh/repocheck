@@ -46,6 +46,10 @@ func Set() groove.Set {
 			{ID: "review.notes", Summary: "A REVIEW.md note is a directive pitfall for reviewers, written by the author of the fix, naming what prompted it."},
 			// Agents
 			agentsMemory,
+			// CI
+			ciConfigRule,
+			ciLockRule,
+			ciWorkflowRule,
 			// Code
 			codeTodoIssue,
 		},

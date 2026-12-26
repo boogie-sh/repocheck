@@ -1,0 +1,15 @@
+# groove's CI (the standard's ci.* rules): boogie ci check runs it here as CI does.
+packages: [git~user, go~user]
+cache: [/root/go, /root/.cache]   # Go's modules and build cache
+targets:
+  check:
+    run: |
+      go vet ./...
+      go test ./...
+      go run ./cmd/groove   # groove holds itself to the standard
+on:
+  github:push:
+    - branches: [main]
+      targets: [check]
+  github:pull_request: [check]
+  github:workflow_dispatch: [check]

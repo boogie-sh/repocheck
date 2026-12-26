@@ -15,6 +15,7 @@ Each kind of document has one job:
 | `docs/adr/` | Why: each decision, and the alternatives that lost |
 | `REVIEW.md` | What a reviewer must check, and the pitfalls already hit |
 | `AGENTS.md` | How to work in the repository, for agents: where to remember things (`agents.memory`) |
+| `.boogie/ci.yaml` | CI: the targets, the packages they run with, and the events that run them (`ci.*`) |
 | GitHub issues | What comes next: plans, bugs, milestones, in the repository the code is in; tracked in boogie-sh's organization projects |
 
 ## Documents
@@ -156,3 +157,29 @@ session, and nobody else can read them. Decisions go in ADRs, how things work in
 A to-do in code names the GitHub issue that tracks it, `TODO(#123)`, and the same for
 `FIXME`. A to-do with no issue is a plan nobody tracks: open the issue, or do the work.
 Documents are `docs.no-plans`'s concern, not this rule's.
+
+## CI
+
+CI is boogie ci (README "CI" in boogie-sh/boogie): each target runs in a system of
+boogie packages, the same on a laptop (`boogie ci <target>`) as in CI, and the CI
+service is only an adapter that hands it the event.
+
+### ci.config
+
+The CI targets, and the events that run them, are in `.boogie/ci.yaml`. A target names
+the packages its system has, the variables it gets (secrets among them: from the
+environment, else from the secrets the adapter passes as JSON), and a bash script.
+
+### ci.lock
+
+`.boogie/ci.lock` pins the indexes the targets' packages come from, and is committed, so
+a commit always gets the same systems. `boogie ci lock` moves it: an upgrade is a commit
+like any other.
+
+### ci.workflow
+
+`.github/workflows/boogie-ci.yml` is the standard's adapter, which `groove fix` writes:
+it readies the runner for boogie's sandbox, gets boogie from the boogie package of the
+lock's index, restores the cache, and runs `boogie ci event github:<event>` with every
+secret in `BOOGIE_CI_SECRETS` on that one step. What CI runs is changed in
+`.boogie/ci.yaml`, never in the workflow.

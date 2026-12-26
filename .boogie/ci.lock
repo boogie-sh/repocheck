@@ -1,0 +1,9 @@
+{
+  "repo": "https://darnix-store.acorn-io.workers.dev",
+  "arch": {
+    "x86_64": {
+      "index": "d416c73dfba1cfe7ed48607e0e3e24d635c991cdcf2308ae6bb2a640ad1c84f4",
+      "user_index": "f1b00b689717023fcb4be870a2ec0fcc8d3cd9ab1ebd79025a5ad059bb5d4ced"
+    }
+  }
+}
