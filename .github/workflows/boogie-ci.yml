@@ -1,4 +1,4 @@
-# Managed by groove (ci.workflow): change it in the standard, not here.
+# Managed by repocheck (ci.workflow): change it in the standard, not here.
 # boogie ci on GitHub Actions: the host is only an adapter. It readies the runner for
 # boogie's sandbox, gets boogie from the lock's index, then hands the event to boogie
 # ci, which runs the targets .boogie/ci.yaml maps it to.

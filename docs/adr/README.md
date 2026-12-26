@@ -1,7 +1,7 @@
 # Architecture decision records
 
 Decisions, their context, and the alternatives rejected. Follow `template.md`; start
-one with `groove adr new "The decision, as a sentence"`.
+one with `repocheck adr new "The decision, as a sentence"`.
 
 - Write one only when a plausible alternative was rejected for a reason a reader would
   not guess, or something was deferred with a condition for revisiting it (and an
@@ -12,7 +12,7 @@ one with `groove adr new "The decision, as a sentence"`.
 
 ## Index
 
-<!-- groove:adr-index -->
+<!-- repocheck:adr-index -->
 | ADR | Title | Status |
 |---|---|---|
 | [26-12-26-042](26-12-26-042-boogie-sh-has-a-standard-and-a-checker-of-its-own-after-repostd.md) | boogie-sh has a standard and a checker of its own, after repostd | Accepted |
@@ -21,8 +21,8 @@ one with `groove adr new "The decision, as a sentence"`.
 | [26-12-26-239](26-12-26-239-planning-and-tracking-are-github-issues-and-deferrals-and-to-dos-cite-them.md) | Planning and tracking are GitHub issues, and deferrals and to-dos cite them | Accepted |
 | [26-12-26-323](26-12-26-323-agents-keep-memory-in-git-and-issues-never-in-their-own-memory.md) | Agents keep memory in git and issues, never in their own memory | Accepted |
 | [26-12-26-382](26-12-26-382-a-rules-check-never-writes-and-its-fix-returns-edits.md) | A rule's check never writes, and its fix returns edits | Proposed |
-| [26-12-26-560](26-12-26-560-a-repository-adds-its-own-rules-by-passing-sets-to-groove-main.md) | A repository adds its own rules by passing sets to groove.Main | Proposed |
+| [26-12-26-560](26-12-26-560-a-repository-adds-its-own-rules-by-passing-sets-to-repocheck-main.md) | A repository adds its own rules by passing sets to repocheck.Main | Proposed |
 | [26-12-26-591](26-12-26-591-a-waiver-needs-a-reason-and-may-end-on-a-date.md) | A waiver needs a reason and may end on a date | Proposed |
 | [26-12-26-992](26-12-26-992-decisions-are-adrs-and-the-design-is-design-md-in-repostds-format.md) | Decisions are ADRs and the design is DESIGN.md, in repostd's format | Accepted |
 | [26-12-26-993](26-12-26-993-a-repository-moves-to-a-new-standard-when-it-bumps-the-module.md) | A repository moves to a new standard when it bumps the module | Proposed |
-<!-- /groove:adr-index -->
+<!-- /repocheck:adr-index -->

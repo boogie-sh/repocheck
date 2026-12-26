@@ -12,10 +12,10 @@ stays.
 
 ## Decision
 
-- A waiver, in `.groove.yaml`, names a rule, optionally paths (patterns or directory
+- A waiver, in `.repocheck.yaml`, names a rule, optionally paths (patterns or directory
   prefixes), and a reason, which is required.
 - A temporary departure adds `until: YYYY-MM-DD`. After that day the rule's findings
-  count again, and the waiver is itself an error under `groove.config`.
+  count again, and the waiver is itself an error under `repocheck.config`.
 - A waiver of a rule that does not exist is an error; one that excuses nothing is a
   warning.
 

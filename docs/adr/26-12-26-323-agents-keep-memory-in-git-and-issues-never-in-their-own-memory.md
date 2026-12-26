@@ -17,7 +17,7 @@ never in agent memory; that held only where CLAUDE.md was read and remembered.
   remembering is stored in git or the repository's GitHub issues, never an agent's own
   memory. Decisions go in ADRs, how things work in `DESIGN.md`, review pitfalls in
   `REVIEW.md`, what comes next in issues.
-- The block is generated (`agents.memory`): `groove fix` writes it, and writes a new
+- The block is generated (`agents.memory`): `repocheck fix` writes it, and writes a new
   `AGENTS.md` around it for a new repository. The rest of `AGENTS.md` is the
   repository's.
 

@@ -1,4 +1,4 @@
-package groove
+package repocheck
 
 import (
 	"bytes"
@@ -16,11 +16,11 @@ func ManagedFile(id, summary, name string, content []byte, mode uint32) Rule {
 			b, err := r.Read(name)
 			switch {
 			case !r.Has(name):
-				return []Finding{{Path: name, Message: "missing (groove fix writes it)"}}
+				return []Finding{{Path: name, Message: "missing (repocheck fix writes it)"}}
 			case err != nil:
 				return []Finding{{Path: name, Message: fmt.Sprintf("cannot read: %v", err)}}
 			case !bytes.Equal(b, content):
-				return []Finding{{Path: name, Message: "differs from the standard (groove fix rewrites it; change it in the standard, not here)"}}
+				return []Finding{{Path: name, Message: "differs from the standard (repocheck fix rewrites it; change it in the standard, not here)"}}
 			}
 			return nil
 		},
@@ -54,14 +54,14 @@ func ManagedBlock(id, summary, name, begin, end string, initial []byte, render f
 		Summary: summary,
 		Check: func(r *Repo) []Finding {
 			if !r.Has(name) {
-				return []Finding{{Path: name, Message: "missing (groove fix writes it)"}}
+				return []Finding{{Path: name, Message: "missing (repocheck fix writes it)"}}
 			}
 			cur, want, err := expected(r)
 			if err != nil {
 				return []Finding{{Path: name, Message: err.Error()}}
 			}
 			if !bytes.Equal(cur, want) {
-				return []Finding{{Path: name, Message: "the generated block between " + begin + " and " + end + " is stale (groove fix regenerates it)"}}
+				return []Finding{{Path: name, Message: "the generated block between " + begin + " and " + end + " is stale (repocheck fix regenerates it)"}}
 			}
 			return nil
 		},

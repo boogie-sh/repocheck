@@ -16,7 +16,7 @@ record what superseded what, and design documents with a length budget.
 - Decisions are ADRs in `docs/adr/`, in repostd's format: IDs that are the date and
   three random digits, its template's sections, Proposed then Accepted, statuses with
   notes for a part superseded.
-- `docs/adr/README.md` holds an index groove generates, as repostd's does.
+- `docs/adr/README.md` holds an index repocheck generates, as repostd's does.
 - `DESIGN.md` describes the code as it is now, at the root and beside the code, at most
   600 lines each (a warning past 300).
 - README.md is for users of the project.
@@ -35,4 +35,4 @@ record what superseded what, and design documents with a length budget.
 
 - boogie's PLAN.md decisions become ADRs, and its README splits into a user-facing
   README and DESIGN.md files.
-- The index markers are groove's (`groove:adr-index`), not repostd's.
+- The index markers are repocheck's (`repocheck:adr-index`), not repostd's.

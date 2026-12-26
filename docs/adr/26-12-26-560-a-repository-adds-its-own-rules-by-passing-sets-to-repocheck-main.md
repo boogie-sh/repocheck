@@ -1,4 +1,4 @@
-# 26-12-26-560 — A repository adds its own rules by passing sets to groove.Main
+# 26-12-26-560 — A repository adds its own rules by passing sets to repocheck.Main
 
 - **Status**: Proposed
 - **Date**: 2026-12-26
@@ -11,10 +11,10 @@ also has conventions only it has: boogie's recipes each source `lib.sh` and end 
 
 ## Decision
 
-- A rule set is Go: a `groove.Set` of `groove.Rule`s and the document stating them.
+- A rule set is Go: a `repocheck.Set` of `repocheck.Rule`s and the document stating them.
 - A repository with rules of its own builds a small program that calls
-  `groove.Main(rules.Set(), its.Set())`, and runs that program instead of `groove`.
-- groove checks the sets together when the program starts: IDs well formed and unique
+  `repocheck.Main(rules.Set(), its.Set())`, and runs that program instead of `repocheck`.
+- repocheck checks the sets together when the program starts: IDs well formed and unique
   across sets, command names unique.
 
 ## Alternatives rejected
@@ -28,5 +28,5 @@ also has conventions only it has: boogie's recipes each source `lib.sh` and end 
 
 ## Consequences
 
-- A repository's own rules are tested like any Go code, with `groovetest`.
+- A repository's own rules are tested like any Go code, with `repochecktest`.
 - Running a repository's checks means building its program, a `go run` away.

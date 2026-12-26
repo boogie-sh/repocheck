@@ -1,6 +1,6 @@
 package rules
 
-import "github.com/boogie-sh/groove"
+import "github.com/boogie-sh/repocheck"
 
 // CI is boogie ci's (README "CI" in github.com/boogie-sh/boogie): targets in
 // .boogie/ci.yaml, their systems pinned by .boogie/ci.lock, and GitHub Actions only an
@@ -14,7 +14,7 @@ const (
 // ciAdapter is the workflow. It gets boogie, with boogie ci, from the boogie package of
 // the lock's index, every download checked against its hash, so a commit's CI runs the
 // boogie its lock names.
-const ciAdapter = `# Managed by groove (ci.workflow): change it in the standard, not here.
+const ciAdapter = `# Managed by repocheck (ci.workflow): change it in the standard, not here.
 # boogie ci on GitHub Actions: the host is only an adapter. It readies the runner for
 # boogie's sandbox, gets boogie from the lock's index, then hands the event to boogie
 # ci, which runs the targets .boogie/ci.yaml maps it to.
@@ -62,27 +62,27 @@ jobs:
           BOOGIE_CI_SECRETS: ${{ toJSON(secrets) }}
 `
 
-var ciWorkflowRule = groove.ManagedFile("ci.workflow",
+var ciWorkflowRule = repocheck.ManagedFile("ci.workflow",
 	"The GitHub Actions workflow is the standard's adapter, which hands every event to boogie ci.",
 	ciWorkflow, []byte(ciAdapter), 0o644)
 
-var ciConfigRule = groove.Rule{
+var ciConfigRule = repocheck.Rule{
 	ID:      "ci.config",
 	Summary: "CI targets, and the events that run them, are in .boogie/ci.yaml.",
-	Check: func(r *groove.Repo) []groove.Finding {
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
 		if !r.Has(ciConfig) {
-			return []groove.Finding{{Path: ciConfig, Message: "missing: CI's targets go here (README \"CI\" in boogie-sh/boogie)"}}
+			return []repocheck.Finding{{Path: ciConfig, Message: "missing: CI's targets go here (README \"CI\" in boogie-sh/boogie)"}}
 		}
 		return nil
 	},
 }
 
-var ciLockRule = groove.Rule{
+var ciLockRule = repocheck.Rule{
 	ID:      "ci.lock",
 	Summary: "CI's systems are pinned by .boogie/ci.lock, committed (boogie ci lock).",
-	Check: func(r *groove.Repo) []groove.Finding {
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
 		if r.Has(ciConfig) && !r.Has(ciLock) {
-			return []groove.Finding{{Path: ciLock, Message: "missing: boogie ci lock -repo <url> writes it"}}
+			return []repocheck.Finding{{Path: ciLock, Message: "missing: boogie ci lock -repo <url> writes it"}}
 		}
 		return nil
 	},

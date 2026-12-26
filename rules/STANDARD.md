@@ -1,9 +1,9 @@
 # The boogie-sh standard
 
 The conventions every boogie-sh repository follows. Each rule is a heading with its ID,
-then what a conforming repository has and why. `groove` checks the rules a program can
-check (`groove rules` marks the others as judgment); the judgment rules are for whoever
-writes or reviews a change. Departing from a rule takes a waiver in `.groove.yaml`,
+then what a conforming repository has and why. `repocheck` checks the rules a program can
+check (`repocheck rules` marks the others as judgment); the judgment rules are for whoever
+writes or reviews a change. Departing from a rule takes a waiver in `.repocheck.yaml`,
 with a reason, and an end date (`until`) when the departure is temporary.
 
 Each kind of document has one job:
@@ -49,7 +49,7 @@ it in the change that makes it wrong.
 ## Architecture decision records
 
 ADRs live in `docs/adr/`, one file per decision, in the format of `template.md`.
-`groove adr new "The decision, as a sentence"` starts one.
+`repocheck adr new "The decision, as a sentence"` starts one.
 
 ### adr.when
 
@@ -67,14 +67,14 @@ ADRs live in `docs/adr/`, one file per decision, in the format of `template.md`.
 
 ### adr.template
 
-`docs/adr/template.md` is the standard's template, exactly. `groove fix` writes it;
+`docs/adr/template.md` is the standard's template, exactly. `repocheck fix` writes it;
 change it here, not in a repository.
 
 ### adr.index
 
 `docs/adr/README.md` holds the index of every ADR, between the
-`<!-- groove:adr-index -->` markers: a table of ID, title and status, by ID. groove
-generates it (`groove fix`, and `groove adr new`); the rest of the README is the
+`<!-- repocheck:adr-index -->` markers: a table of ID, title and status, by ID. repocheck
+generates it (`repocheck fix`, and `repocheck adr new`); the rest of the README is the
 repository's.
 
 ### adr.format
@@ -143,7 +143,7 @@ a reviewer reads them from the root down to every directory a change touches.
 ### agents.memory
 
 The root `AGENTS.md` carries the standard's memory block, between the
-`<!-- groove:agents-memory -->` markers, which `groove fix` writes (and writes a new
+`<!-- repocheck:agents-memory -->` markers, which `repocheck fix` writes (and writes a new
 `AGENTS.md` around, for a new repository). It tells every agent that what is worth
 remembering is stored in git or the repository's GitHub issues, never in the agent's
 own memory: harness memory files and chat histories are lost with the machine or the
@@ -178,7 +178,7 @@ like any other.
 
 ### ci.workflow
 
-`.github/workflows/boogie-ci.yml` is the standard's adapter, which `groove fix` writes:
+`.github/workflows/boogie-ci.yml` is the standard's adapter, which `repocheck fix` writes:
 it readies the runner for boogie's sandbox, gets boogie from the boogie package of the
 lock's index, restores the cache, and runs `boogie ci event github:<event>` with every
 secret in `BOOGIE_CI_SECRETS` on that one step. What CI runs is changed in

@@ -1,4 +1,4 @@
-package groove
+package repocheck
 
 import (
 	"bytes"
@@ -32,7 +32,7 @@ func TestCLI(t *testing.T) {
 	}
 
 	code, out, errs := call()
-	if code != 1 || out != ".gitattributes: error [git.attributes] missing (groove fix writes it)\n" ||
+	if code != 1 || out != ".gitattributes: error [git.attributes] missing (repocheck fix writes it)\n" ||
 		!strings.Contains(errs, "2 rules, 1 errors, 0 warnings, 1 waived") {
 		t.Errorf("check: %d %q %q", code, out, errs)
 	}

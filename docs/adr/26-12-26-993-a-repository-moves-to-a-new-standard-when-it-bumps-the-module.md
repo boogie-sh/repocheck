@@ -10,9 +10,9 @@ so every change to the standard is a failure in every repository until it update
 
 ## Decision
 
-- A repository pins groove in its `go.mod`, and moves to a new standard by bumping it,
-  then running `groove fix` and dealing with what is left.
-- groove does not check for a newer version of itself.
+- A repository pins repocheck in its `go.mod`, and moves to a new standard by bumping it,
+  then running `repocheck fix` and dealing with what is left.
+- repocheck does not check for a newer version of itself.
 
 ## Alternatives rejected
 

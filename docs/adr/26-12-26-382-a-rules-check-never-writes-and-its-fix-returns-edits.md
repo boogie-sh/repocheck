@@ -13,9 +13,9 @@ the ADR index.
 
 - A rule's `Check` only reads. Its optional `Fix` returns edits (write or delete a
   file) instead of writing.
-- `groove fix` runs the fix of every rule with an unwaived finding, writes the edits,
+- `repocheck fix` runs the fix of every rule with an unwaived finding, writes the edits,
   refusing any outside the repository, and checks again.
-- A managed file is a rule like any other (`groove.ManagedFile`, `groove.ManagedBlock`),
+- A managed file is a rule like any other (`repocheck.ManagedFile`, `repocheck.ManagedBlock`),
   and its fix is the sync.
 
 ## Alternatives rejected
@@ -27,5 +27,5 @@ the ADR index.
 
 ## Consequences
 
-- A fix is held to its own check: `groove fix` checks again after writing.
+- A fix is held to its own check: `repocheck fix` checks again after writing.
 - A rule's fix is tested by calling it and reading the edits.

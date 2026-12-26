@@ -14,19 +14,19 @@ import (
 	"strings"
 	"time"
 
-	"github.com/boogie-sh/groove"
-	"github.com/boogie-sh/groove/adr"
+	"github.com/boogie-sh/repocheck"
+	"github.com/boogie-sh/repocheck/adr"
 )
 
 //go:embed STANDARD.md
 var doc string
 
 // Set is the shared rule set.
-func Set() groove.Set {
-	return groove.Set{
+func Set() repocheck.Set {
+	return repocheck.Set{
 		Name: "boogie-sh",
 		Doc:  doc,
-		Rules: []groove.Rule{
+		Rules: []repocheck.Rule{
 			// Documents
 			docsNoPlans,
 			docsDesign,
@@ -53,7 +53,7 @@ func Set() groove.Set {
 			// Code
 			codeTodoIssue,
 		},
-		Commands: map[string]groove.Command{
+		Commands: map[string]repocheck.Command{
 			"adr": {Summary: `adr new "The decision, as a sentence": start an ADR`, Run: adrCommand},
 		},
 	}
@@ -65,36 +65,36 @@ var issueRef = regexp.MustCompile(`(?:^|[^\w&])(?:[\w.-]+/[\w.-]+)?#\d+\b|https:
 // planNames are documents that plan or track work, which belongs in issues.
 var planNames = []string{"PLAN.md", "PLANS.md", "ROADMAP.md", "TO" + "DO.md", "TO" + "DOS.md", "BACKLOG.md", "MILESTONES.md"}
 
-var docsNoPlans = groove.Rule{
+var docsNoPlans = repocheck.Rule{
 	ID:      "docs.no-plans",
 	Summary: "No plan, roadmap or to-do documents; planning and tracking are GitHub issues.",
-	Check: func(r *groove.Repo) []groove.Finding {
-		var out []groove.Finding
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
+		var out []repocheck.Finding
 		for _, f := range r.Files() {
 			if slices.ContainsFunc(planNames, func(n string) bool { return strings.EqualFold(n, path.Base(f)) }) {
-				out = append(out, groove.Finding{Path: f, Message: "plans and tracking belong in GitHub issues, not the repository"})
+				out = append(out, repocheck.Finding{Path: f, Message: "plans and tracking belong in GitHub issues, not the repository"})
 			}
 		}
 		for _, dir := range []string{"docs/plans", "docs/tasks", "docs/roadmap"} {
 			if r.HasDir(dir) {
-				out = append(out, groove.Finding{Path: dir, Message: "plans and tracking belong in GitHub issues, not the repository"})
+				out = append(out, repocheck.Finding{Path: dir, Message: "plans and tracking belong in GitHub issues, not the repository"})
 			}
 		}
 		return out
 	},
 }
 
-var docsDesign = groove.Rule{
+var docsDesign = repocheck.Rule{
 	ID:      "docs.design",
 	Summary: "The root has a DESIGN.md; design documents are named DESIGN.md.",
-	Check: func(r *groove.Repo) []groove.Finding {
-		var out []groove.Finding
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
+		var out []repocheck.Finding
 		if !r.Has("DESIGN.md") {
-			out = append(out, groove.Finding{Path: "DESIGN.md", Message: "missing: how the repository works, as it is now"})
+			out = append(out, repocheck.Finding{Path: "DESIGN.md", Message: "missing: how the repository works, as it is now"})
 		}
 		for _, f := range r.Files() {
 			if base := path.Base(f); strings.EqualFold(base, "design.md") && base != "DESIGN.md" {
-				out = append(out, groove.Finding{Path: f, Message: "name it DESIGN.md"})
+				out = append(out, repocheck.Finding{Path: f, Message: "name it DESIGN.md"})
 			}
 		}
 		return out
@@ -104,35 +104,35 @@ var docsDesign = groove.Rule{
 // The length budget of a DESIGN.md: past the first it warns, past the second it fails.
 const designWarn, designMax = 300, 600
 
-var docsDesignLength = groove.Rule{
+var docsDesignLength = repocheck.Rule{
 	ID:      "docs.design-length",
 	Summary: fmt.Sprintf("A DESIGN.md is at most %d lines (a warning past %d); a longer one splits into the directories it describes.", designMax, designWarn),
-	Check: func(r *groove.Repo) []groove.Finding {
-		var out []groove.Finding
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
+		var out []repocheck.Finding
 		for _, f := range r.Files() {
 			if path.Base(f) != "DESIGN.md" {
 				continue
 			}
 			switch n := len(r.Lines(f)); {
 			case n > designMax:
-				out = append(out, groove.Finding{Path: f, Message: fmt.Sprintf("%d lines, over %d: move parts into DESIGN.md files beside the code they describe", n, designMax)})
+				out = append(out, repocheck.Finding{Path: f, Message: fmt.Sprintf("%d lines, over %d: move parts into DESIGN.md files beside the code they describe", n, designMax)})
 			case n > designWarn:
-				out = append(out, groove.Finding{Path: f, Severity: groove.Warning, Message: fmt.Sprintf("%d lines, over %d", n, designWarn)})
+				out = append(out, repocheck.Finding{Path: f, Severity: repocheck.Warning, Message: fmt.Sprintf("%d lines, over %d", n, designWarn)})
 			}
 		}
 		return out
 	},
 }
 
-var adrTemplate = groove.ManagedFile("adr.template", "docs/adr/template.md is the standard's ADR template.",
+var adrTemplate = repocheck.ManagedFile("adr.template", "docs/adr/template.md is the standard's ADR template.",
 	adr.Dir+"/template.md", []byte(adr.Template), 0)
 
-var adrIndex = groove.ManagedBlock("adr.index", "docs/adr/README.md holds the generated index of every ADR.",
+var adrIndex = repocheck.ManagedBlock("adr.index", "docs/adr/README.md holds the generated index of every ADR.",
 	adr.Dir+"/README.md", adr.IndexBegin, adr.IndexEnd, []byte(adr.Readme),
-	func(r *groove.Repo) (string, error) { return adr.Index(records(r)), nil })
+	func(r *repocheck.Repo) (string, error) { return adr.Index(records(r)), nil })
 
 // records parses every ADR in the repository.
-func records(r *groove.Repo) []*adr.ADR {
+func records(r *repocheck.Repo) []*adr.ADR {
 	var out []*adr.ADR
 	for _, f := range r.Under(adr.Dir) {
 		if adr.IsRecord(f) {
@@ -143,32 +143,32 @@ func records(r *groove.Repo) []*adr.ADR {
 	return out
 }
 
-var adrFormat = groove.Rule{
+var adrFormat = repocheck.Rule{
 	ID:      "adr.format",
 	Summary: "Every ADR follows the template: <ID>-slug.md, title, Status, Date, and the standard sections in order.",
-	Check: func(r *groove.Repo) []groove.Finding {
-		var out []groove.Finding
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
+		var out []repocheck.Finding
 		for _, a := range records(r) {
 			for _, p := range a.Problems {
-				out = append(out, groove.Finding{Path: a.Path, Line: p.Line, Message: p.Message})
+				out = append(out, repocheck.Finding{Path: a.Path, Line: p.Line, Message: p.Message})
 			}
 		}
 		return out
 	},
 }
 
-var adrUnique = groove.Rule{
+var adrUnique = repocheck.Rule{
 	ID:      "adr.unique",
 	Summary: "ADR IDs are unique; on a collision, the later ADR draws a new suffix.",
-	Check: func(r *groove.Repo) []groove.Finding {
-		var out []groove.Finding
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
+		var out []repocheck.Finding
 		first := map[string]string{}
 		for _, a := range records(r) {
 			if a.ID == "" {
 				continue
 			}
 			if prev, ok := first[a.ID]; ok {
-				out = append(out, groove.Finding{Path: a.Path, Message: fmt.Sprintf("ID %s is also %s's: draw a new suffix for the newer one", a.ID, prev)})
+				out = append(out, repocheck.Finding{Path: a.Path, Message: fmt.Sprintf("ID %s is also %s's: draw a new suffix for the newer one", a.ID, prev)})
 				continue
 			}
 			first[a.ID] = a.Path
@@ -177,31 +177,31 @@ var adrUnique = groove.Rule{
 	},
 }
 
-var adrSupersede = groove.Rule{
+var adrSupersede = repocheck.Rule{
 	ID:      "adr.supersede",
 	Summary: `"Superseded by B" on A and "Supersedes: A" on B always appear together.`,
-	Check: func(r *groove.Repo) []groove.Finding {
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
 		all := records(r)
 		byID := map[string]*adr.ADR{}
 		for _, a := range all {
 			byID[a.ID] = a
 		}
-		var out []groove.Finding
+		var out []repocheck.Finding
 		for _, a := range all {
 			if b := a.SupersededBy; b != "" {
 				switch other := byID[b]; {
 				case other == nil:
-					out = append(out, groove.Finding{Path: a.Path, Message: fmt.Sprintf("superseded by %s, which does not exist", b)})
+					out = append(out, repocheck.Finding{Path: a.Path, Message: fmt.Sprintf("superseded by %s, which does not exist", b)})
 				case !slices.Contains(other.Supersedes, a.ID):
-					out = append(out, groove.Finding{Path: other.Path, Message: fmt.Sprintf("%s says %s supersedes it: add \"- **Supersedes**: %s\"", a.ID, b, a.ID)})
+					out = append(out, repocheck.Finding{Path: other.Path, Message: fmt.Sprintf("%s says %s supersedes it: add \"- **Supersedes**: %s\"", a.ID, b, a.ID)})
 				}
 			}
 			for _, s := range a.Supersedes {
 				switch other := byID[s]; {
 				case other == nil:
-					out = append(out, groove.Finding{Path: a.Path, Message: fmt.Sprintf("supersedes %s, which does not exist", s)})
+					out = append(out, repocheck.Finding{Path: a.Path, Message: fmt.Sprintf("supersedes %s, which does not exist", s)})
 				case other.SupersededBy != a.ID:
-					out = append(out, groove.Finding{Path: other.Path, Message: fmt.Sprintf("%s supersedes it: set its status to \"Superseded by %s\"", a.ID, a.ID)})
+					out = append(out, repocheck.Finding{Path: other.Path, Message: fmt.Sprintf("%s supersedes it: set its status to \"Superseded by %s\"", a.ID, a.ID)})
 				}
 			}
 		}
@@ -209,11 +209,11 @@ var adrSupersede = groove.Rule{
 	},
 }
 
-var adrDeferredIssue = groove.Rule{
+var adrDeferredIssue = repocheck.Rule{
 	ID:      "adr.deferred-issue",
 	Summary: "Each item of an ADR's Deferred section cites the GitHub issue that tracks it.",
-	Check: func(r *groove.Repo) []groove.Finding {
-		var out []groove.Finding
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
+		var out []repocheck.Finding
 		for _, a := range records(r) {
 			s := a.Section("Deferred")
 			if s == nil {
@@ -221,7 +221,7 @@ var adrDeferredIssue = groove.Rule{
 			}
 			for _, it := range items(s) {
 				if !issueRef.MatchString(it.text) {
-					out = append(out, groove.Finding{Path: a.Path, Line: it.line, Message: "a deferral cites the issue that tracks it (#123, owner/repo#123 or its URL)"})
+					out = append(out, repocheck.Finding{Path: a.Path, Line: it.line, Message: "a deferral cites the issue that tracks it (#123, owner/repo#123 or its URL)"})
 				}
 			}
 		}
@@ -251,25 +251,25 @@ func items(s *adr.Section) []item {
 	return out
 }
 
-var reviewRoot = groove.Rule{
+var reviewRoot = repocheck.Rule{
 	ID:      "review.root",
 	Summary: "The root has a REVIEW.md.",
-	Check: func(r *groove.Repo) []groove.Finding {
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
 		if r.Has("REVIEW.md") {
 			return nil
 		}
-		return []groove.Finding{{Path: "REVIEW.md", Message: "missing: what a reviewer of this repository must check"}}
+		return []repocheck.Finding{{Path: "REVIEW.md", Message: "missing: what a reviewer of this repository must check"}}
 	},
 }
 
-var reviewDesign = groove.Rule{
+var reviewDesign = repocheck.Rule{
 	ID:      "review.design",
 	Summary: "A REVIEW.md has a DESIGN.md beside it.",
-	Check: func(r *groove.Repo) []groove.Finding {
-		var out []groove.Finding
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
+		var out []repocheck.Finding
 		for _, f := range r.Files() {
 			if path.Base(f) == "REVIEW.md" && !r.Has(path.Join(path.Dir(f), "DESIGN.md")) {
-				out = append(out, groove.Finding{Path: f, Message: "no DESIGN.md beside it: put the notes in the closest directory that has one"})
+				out = append(out, repocheck.Finding{Path: f, Message: "no DESIGN.md beside it: put the notes in the closest directory that has one"})
 			}
 		}
 		return out
@@ -280,11 +280,11 @@ var reviewDesign = groove.Rule{
 // split here so this file has none of its own.
 var todoRx = regexp.MustCompile(`\b(` + "TO" + "DO" + `|` + "FIX" + "ME" + `)\b(\(([^)]*)\))?`)
 
-var codeTodoIssue = groove.Rule{
+var codeTodoIssue = repocheck.Rule{
 	ID:      "code.todo-issue",
 	Summary: "A to-do in code names its GitHub issue: TODO(#123).",
-	Check: func(r *groove.Repo) []groove.Finding {
-		var out []groove.Finding
+	Check: func(r *repocheck.Repo) []repocheck.Finding {
+		var out []repocheck.Finding
 		for _, f := range r.Files() {
 			if path.Ext(f) == ".md" {
 				continue // documents are docs.no-plans's
@@ -296,7 +296,7 @@ var codeTodoIssue = groove.Rule{
 			for i, l := range strings.Split(string(b), "\n") {
 				for _, m := range todoRx.FindAllStringSubmatch(l, -1) {
 					if m[2] == "" || !issueRef.MatchString(m[3]) {
-						out = append(out, groove.Finding{Path: f, Line: i + 1, Message: m[1] + " without an issue: write " + m[1] + "(#123), or open the issue"})
+						out = append(out, repocheck.Finding{Path: f, Line: i + 1, Message: m[1] + " without an issue: write " + m[1] + "(#123), or open the issue"})
 					}
 				}
 			}
@@ -305,10 +305,10 @@ var codeTodoIssue = groove.Rule{
 	},
 }
 
-// adrCommand is "groove adr new <title>".
-func adrCommand(r *groove.Repo, args []string, stdout io.Writer) error {
+// adrCommand is "repocheck adr new <title>".
+func adrCommand(r *repocheck.Repo, args []string, stdout io.Writer) error {
 	if len(args) < 2 || args[0] != "new" {
-		return fmt.Errorf(`usage: groove adr new "The decision, as a sentence"`)
+		return fmt.Errorf(`usage: repocheck adr new "The decision, as a sentence"`)
 	}
 	if r.Root == "" {
 		return fmt.Errorf("needs a repository on disk")
@@ -345,7 +345,7 @@ func adrCommand(r *groove.Repo, args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	updated, err := groove.ReplaceBlock(cur, adr.IndexBegin, adr.IndexEnd, adr.Index(append(all, adr.Parse(name, []byte(text)))))
+	updated, err := repocheck.ReplaceBlock(cur, adr.IndexBegin, adr.IndexEnd, adr.Index(append(all, adr.Parse(name, []byte(text)))))
 	if err != nil {
 		return fmt.Errorf("%s/README.md: %w", adr.Dir, err)
 	}

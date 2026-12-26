@@ -1,9 +1,9 @@
-// Package groove checks a repository against its conventions: rules with stable IDs,
+// Package repocheck checks a repository against its conventions: rules with stable IDs,
 // each a check over the files git sees, waived only with a reason.
 //
-// A program runs groove with the rule sets it wants: the shared set (package rules) and
+// A program runs repocheck with the rule sets it wants: the shared set (package rules) and
 // any of the repository's own. See Main.
-package groove
+package repocheck
 
 import (
 	"fmt"
@@ -44,7 +44,7 @@ type Rule struct {
 	// nothing. A rule with no Check is a judgment rule: stated in the document, for
 	// whoever writes or reviews a change, and never run.
 	Check func(*Repo) []Finding
-	// Fix, when set, returns the edits that make the repository conform. groove fix
+	// Fix, when set, returns the edits that make the repository conform. repocheck fix
 	// applies them and checks again. A rule with no Fix needs a person.
 	Fix func(*Repo) ([]Edit, error)
 }
@@ -68,7 +68,7 @@ type Edit struct {
 	Delete  bool
 }
 
-// A Command is a subcommand a set adds to groove, such as "adr new".
+// A Command is a subcommand a set adds to repocheck, such as "adr new".
 type Command struct {
 	Summary string // one line, for usage
 	// Run does the work in the repository r, with the arguments after the command's
@@ -78,7 +78,7 @@ type Command struct {
 
 // A Set is a named group of rules, the document that states them, and any commands
 // they need. Every rule in Rules has a heading "### <ID>" in Doc, and every such
-// heading a rule (see groovetest.CheckDoc), so the written standard and the checks
+// heading a rule (see repochecktest.CheckDoc), so the written standard and the checks
 // cannot drift apart.
 type Set struct {
 	Name     string
@@ -92,7 +92,7 @@ var idPattern = regexp.MustCompile(`^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$`)
 // ValidID says whether id has a rule ID's form.
 func ValidID(id string) bool { return idPattern.MatchString(id) }
 
-// builtin are groove's own command names, which a set cannot take.
+// builtin are repocheck's own command names, which a set cannot take.
 var builtin = map[string]bool{"check": true, "fix": true, "rules": true, "doc": true}
 
 // validate checks the sets together: well-formed, unique IDs and command names, and a
@@ -118,7 +118,7 @@ func validate(sets []Set) error {
 		}
 		for name, c := range s.Commands {
 			if builtin[name] {
-				return fmt.Errorf("set %s: command %q is groove's own", s.Name, name)
+				return fmt.Errorf("set %s: command %q is repocheck's own", s.Name, name)
 			}
 			if prev, ok := cmds[name]; ok {
 				return fmt.Errorf("command %s is in both set %s and set %s", name, prev, s.Name)

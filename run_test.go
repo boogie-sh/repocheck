@@ -1,4 +1,4 @@
-package groove_test
+package repocheck_test
 
 import (
 	"io"
@@ -10,20 +10,20 @@ import (
 	"testing"
 	"time"
 
-	"github.com/boogie-sh/groove"
-	"github.com/boogie-sh/groove/groovetest"
+	"github.com/boogie-sh/repocheck"
+	"github.com/boogie-sh/repocheck/repochecktest"
 )
 
 // needsFile is a rule that each named file exists.
-func needsFile(id string, names ...string) groove.Rule {
-	return groove.Rule{
+func needsFile(id string, names ...string) repocheck.Rule {
+	return repocheck.Rule{
 		ID:      id,
 		Summary: "the files exist",
-		Check: func(r *groove.Repo) []groove.Finding {
-			var out []groove.Finding
+		Check: func(r *repocheck.Repo) []repocheck.Finding {
+			var out []repocheck.Finding
 			for _, n := range names {
 				if !r.Has(n) {
-					out = append(out, groove.Finding{Path: n, Message: "missing"})
+					out = append(out, repocheck.Finding{Path: n, Message: "missing"})
 				}
 			}
 			return out
@@ -31,13 +31,13 @@ func needsFile(id string, names ...string) groove.Rule {
 	}
 }
 
-func set(rules ...groove.Rule) []groove.Set {
-	return []groove.Set{{Name: "test", Rules: rules}}
+func set(rules ...repocheck.Rule) []repocheck.Set {
+	return []repocheck.Set{{Name: "test", Rules: rules}}
 }
 
-func config(t *testing.T, yaml string) *groove.Config {
+func config(t *testing.T, yaml string) *repocheck.Config {
 	t.Helper()
-	c, err := groove.ParseConfig([]byte(yaml))
+	c, err := repocheck.ParseConfig([]byte(yaml))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,7 +46,7 @@ func config(t *testing.T, yaml string) *groove.Config {
 
 var day = time.Date(2027, 1, 10, 15, 0, 0, 0, time.UTC)
 
-func lines(rep *groove.Report) []string {
+func lines(rep *repocheck.Report) []string {
 	var out []string
 	for _, res := range rep.Results {
 		state := res.Severity.String()
@@ -59,7 +59,7 @@ func lines(rep *groove.Report) []string {
 }
 
 func TestRunWaivers(t *testing.T) {
-	r := groovetest.Repo(map[string]string{"README.md": "x"})
+	r := repochecktest.Repo(map[string]string{"README.md": "x"})
 	rules := set(
 		needsFile("docs.license", "LICENSE"),
 		needsFile("docs.notes", "a/NOTES", "b/NOTES"),
@@ -78,14 +78,14 @@ waivers:
   - rule: docs.gone
     reason: a rule since retired
 `)
-	rep, err := groove.Run(r, rules, cfg, groove.Options{Today: day})
+	rep, err := repocheck.Run(r, rules, cfg, repocheck.Options{Today: day})
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := []string{
-		".groove.yaml error groove.config waiver of docs.license expired on 2027-01-09: conform, or renew it with a reason",
-		".groove.yaml warning groove.config waiver of docs.notes excuses nothing: remove it",
-		".groove.yaml error groove.config waiver of docs.gone: no such rule",
+		".repocheck.yaml error repocheck.config waiver of docs.license expired on 2027-01-09: conform, or renew it with a reason",
+		".repocheck.yaml warning repocheck.config waiver of docs.notes excuses nothing: remove it",
+		".repocheck.yaml error repocheck.config waiver of docs.gone: no such rule",
 		"LICENSE error docs.license missing",
 		"a/NOTES waived docs.notes missing",
 		"b/NOTES error docs.notes missing",
@@ -98,21 +98,21 @@ waivers:
 	}
 
 	// On its last day a waiver still holds.
-	rep, _ = groove.Run(r, rules, cfg, groove.Options{Today: time.Date(2027, 1, 9, 23, 0, 0, 0, time.UTC), Only: []string{"docs.license"}})
+	rep, _ = repocheck.Run(r, rules, cfg, repocheck.Options{Today: time.Date(2027, 1, 9, 23, 0, 0, 0, time.UTC), Only: []string{"docs.license"}})
 	if got := lines(rep); !slices.Equal(got, []string{"LICENSE waived docs.license missing"}) {
 		t.Errorf("on the last day: %q", got)
 	}
 }
 
 func TestRunAppliesAndSeverity(t *testing.T) {
-	r := groovetest.Repo(map[string]string{"go.mod": "module x"})
+	r := repochecktest.Repo(map[string]string{"go.mod": "module x"})
 	goOnly := needsFile("go.sum", "go.sum")
-	goOnly.Applies = func(r *groove.Repo) bool { return r.Has("go.mod") }
+	goOnly.Applies = func(r *repocheck.Repo) bool { return r.Has("go.mod") }
 	nodeOnly := needsFile("node.lock", "pnpm-lock.yaml")
-	nodeOnly.Applies = func(r *groove.Repo) bool { return r.Has("package.json") }
+	nodeOnly.Applies = func(r *repocheck.Repo) bool { return r.Has("package.json") }
 	warn := needsFile("docs.design", "DESIGN.md")
-	warn.Severity = groove.Warning
-	rep, err := groove.Run(r, set(goOnly, nodeOnly, warn), &groove.Config{}, groove.Options{})
+	warn.Severity = repocheck.Warning
+	rep, err := repocheck.Run(r, set(goOnly, nodeOnly, warn), &repocheck.Config{}, repocheck.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,22 +123,22 @@ func TestRunAppliesAndSeverity(t *testing.T) {
 }
 
 func TestValidate(t *testing.T) {
-	r := groovetest.Repo(nil)
-	for name, sets := range map[string][]groove.Set{
+	r := repochecktest.Repo(nil)
+	for name, sets := range map[string][]repocheck.Set{
 		"bad id":          set(needsFile("License", "x")),
-		"duplicate":       {{Name: "a", Rules: []groove.Rule{needsFile("a.b")}}, {Name: "b", Rules: []groove.Rule{needsFile("a.b")}}},
-		"fix, no check":   set(groove.Rule{ID: "a.b", Summary: "s", Fix: func(*groove.Repo) ([]groove.Edit, error) { return nil, nil }}),
-		"builtin command": {{Name: "a", Commands: map[string]groove.Command{"fix": {Summary: "s", Run: func(*groove.Repo, []string, io.Writer) error { return nil }}}}},
-		"no summary":      set(groove.Rule{ID: "a.b", Check: func(*groove.Repo) []groove.Finding { return nil }}),
+		"duplicate":       {{Name: "a", Rules: []repocheck.Rule{needsFile("a.b")}}, {Name: "b", Rules: []repocheck.Rule{needsFile("a.b")}}},
+		"fix, no check":   set(repocheck.Rule{ID: "a.b", Summary: "s", Fix: func(*repocheck.Repo) ([]repocheck.Edit, error) { return nil, nil }}),
+		"builtin command": {{Name: "a", Commands: map[string]repocheck.Command{"fix": {Summary: "s", Run: func(*repocheck.Repo, []string, io.Writer) error { return nil }}}}},
+		"no summary":      set(repocheck.Rule{ID: "a.b", Check: func(*repocheck.Repo) []repocheck.Finding { return nil }}),
 	} {
-		if _, err := groove.Run(r, sets, &groove.Config{}, groove.Options{}); err == nil {
+		if _, err := repocheck.Run(r, sets, &repocheck.Config{}, repocheck.Options{}); err == nil {
 			t.Errorf("%s: no error", name)
 		}
 	}
 }
 
 func TestParseConfig(t *testing.T) {
-	if c, err := groove.ParseConfig(nil); err != nil || len(c.Waivers) != 0 {
+	if c, err := repocheck.ParseConfig(nil); err != nil || len(c.Waivers) != 0 {
 		t.Errorf("empty: %v %v", c, err)
 	}
 	for name, y := range map[string]string{
@@ -148,12 +148,12 @@ func TestParseConfig(t *testing.T) {
 		"bad pattern": "waivers:\n  - rule: a.b\n    reason: r\n    paths: ['[']\n",
 		"unknown key": "waivers:\n  - rule: a.b\n    reason: r\n    because: x\n",
 	} {
-		if _, err := groove.ParseConfig([]byte(y)); err == nil {
+		if _, err := repocheck.ParseConfig([]byte(y)); err == nil {
 			t.Errorf("%s: no error", name)
 		}
 	}
-	_, err := groove.ParseConfig([]byte("waivers:\n  - rule: a.b\n    reason: r\n  - rule: c.d\n"))
-	if err == nil || !strings.Contains(err.Error(), ".groove.yaml:4:") {
+	_, err := repocheck.ParseConfig([]byte("waivers:\n  - rule: a.b\n    reason: r\n  - rule: c.d\n"))
+	if err == nil || !strings.Contains(err.Error(), ".repocheck.yaml:4:") {
 		t.Errorf("error names the waiver's line: %v", err)
 	}
 }
@@ -184,7 +184,7 @@ func TestOpen(t *testing.T) {
 		"cmd/a/main.go": "package main",
 		"build/out":     "ignored",
 	})
-	r, err := groove.Open(filepath.Join(dir, "cmd"))
+	r, err := repocheck.Open(filepath.Join(dir, "cmd"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -201,12 +201,12 @@ func TestOpen(t *testing.T) {
 
 func TestFixManagedFile(t *testing.T) {
 	dir := gitRepo(t, map[string]string{".gitattributes": "old\n"})
-	rule := groove.ManagedFile("git.attributes", "the standard .gitattributes", ".gitattributes", []byte("* text=auto eol=lf\n"), 0)
-	r, err := groove.Open(dir)
+	rule := repocheck.ManagedFile("git.attributes", "the standard .gitattributes", ".gitattributes", []byte("* text=auto eol=lf\n"), 0)
+	r, err := repocheck.Open(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	rep, changed, err := groove.Fix(r, set(rule), &groove.Config{}, groove.Options{})
+	rep, changed, err := repocheck.Fix(r, set(rule), &repocheck.Config{}, repocheck.Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,19 +218,19 @@ func TestFixManagedFile(t *testing.T) {
 	}
 
 	escape := needsFile("a.b", "x")
-	escape.Fix = func(*groove.Repo) ([]groove.Edit, error) { return []groove.Edit{{Path: "../x"}}, nil }
-	if _, _, err := groove.Fix(r, set(escape), &groove.Config{}, groove.Options{}); err == nil {
+	escape.Fix = func(*repocheck.Repo) ([]repocheck.Edit, error) { return []repocheck.Edit{{Path: "../x"}}, nil }
+	if _, _, err := repocheck.Fix(r, set(escape), &repocheck.Config{}, repocheck.Options{}); err == nil {
 		t.Error("an edit outside the repository was applied")
 	}
 }
 
 func TestCheckDoc(t *testing.T) {
-	s := groove.Set{Name: "test", Doc: "# x\n\n### a.b\n\ntext\n\n### Not an ID\n", Rules: []groove.Rule{needsFile("a.b")}}
-	groovetest.CheckDoc(t, s)
+	s := repocheck.Set{Name: "test", Doc: "# x\n\n### a.b\n\ntext\n\n### Not an ID\n", Rules: []repocheck.Rule{needsFile("a.b")}}
+	repochecktest.CheckDoc(t, s)
 }
 
 func TestFindings(t *testing.T) {
-	got := groovetest.Findings(t, needsFile("a.b", "LICENSE", "README.md"), map[string]string{"README.md": ""})
+	got := repochecktest.Findings(t, needsFile("a.b", "LICENSE", "README.md"), map[string]string{"README.md": ""})
 	if !slices.Equal(got, []string{"LICENSE: missing"}) {
 		t.Errorf("%q", got)
 	}

@@ -1,4 +1,4 @@
-package groove
+package repocheck
 
 import (
 	"encoding/json"
@@ -9,30 +9,30 @@ import (
 	"strings"
 )
 
-// Main is a groove command over the given rule sets: a repository's own program
+// Main is a repocheck command over the given rule sets: a repository's own program
 // passes the shared set and its own, and calls nothing else.
 //
-//	groove [check]   report findings; exit 1 on an unwaived error
-//	groove fix       apply the fixes rules have, then check again
-//	groove rules     list every rule
-//	groove doc       print the written standard of every set
-//	groove <name>    a command a set adds, such as adr
+//	repocheck [check]   report findings; exit 1 on an unwaived error
+//	repocheck fix       apply the fixes rules have, then check again
+//	repocheck rules     list every rule
+//	repocheck doc       print the written standard of every set
+//	repocheck <name>    a command a set adds, such as adr
 func Main(sets ...Set) {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, sets))
 }
 
 func run(args []string, stdout, stderr io.Writer, sets []Set) int {
-	fl := flag.NewFlagSet("groove", flag.ContinueOnError)
+	fl := flag.NewFlagSet("repocheck", flag.ContinueOnError)
 	fl.SetOutput(stderr)
 	dir := fl.String("C", ".", "the repository: any directory in its work tree")
 	asJSON := fl.Bool("json", false, "print the report as JSON")
 	showWaived := fl.Bool("waived", false, "list waived findings too")
 	only := fl.String("only", "", "run only these rules (comma-separated IDs)")
 	fl.Usage = func() {
-		fmt.Fprintln(stderr, "usage: groove [flags] [check | fix | rules | doc]")
+		fmt.Fprintln(stderr, "usage: repocheck [flags] [check | fix | rules | doc]")
 		for _, s := range sets {
 			for name, c := range s.Commands {
-				fmt.Fprintf(stderr, "       groove [flags] %s ...: %s\n", name, c.Summary)
+				fmt.Fprintf(stderr, "       repocheck [flags] %s ...: %s\n", name, c.Summary)
 			}
 		}
 		fl.PrintDefaults()
@@ -45,7 +45,7 @@ func run(args []string, stdout, stderr io.Writer, sets []Set) int {
 		cmd = fl.Arg(0)
 	}
 	if err := validate(sets); err != nil {
-		fmt.Fprintln(stderr, "groove:", err)
+		fmt.Fprintln(stderr, "repocheck:", err)
 		return 2
 	}
 	if !builtin[cmd] {
@@ -56,7 +56,7 @@ func run(args []string, stdout, stderr io.Writer, sets []Set) int {
 					err = c.Run(repo, fl.Args()[1:], stdout)
 				}
 				if err != nil {
-					fmt.Fprintf(stderr, "groove %s: %v\n", cmd, err)
+					fmt.Fprintf(stderr, "repocheck %s: %v\n", cmd, err)
 					return 2
 				}
 				return 0
@@ -91,7 +91,7 @@ func run(args []string, stdout, stderr io.Writer, sets []Set) int {
 				fmt.Fprintln(stdout)
 			}
 			if _, err := io.WriteString(stdout, strings.TrimSuffix(s.Doc, "\n")+"\n"); err != nil {
-				fmt.Fprintln(stderr, "groove:", err)
+				fmt.Fprintln(stderr, "repocheck:", err)
 				return 2
 			}
 		}
@@ -104,12 +104,12 @@ func run(args []string, stdout, stderr io.Writer, sets []Set) int {
 	}
 	repo, err := Open(*dir)
 	if err != nil {
-		fmt.Fprintln(stderr, "groove:", err)
+		fmt.Fprintln(stderr, "repocheck:", err)
 		return 2
 	}
 	cfg, err := LoadConfig(repo)
 	if err != nil {
-		fmt.Fprintln(stderr, "groove:", err)
+		fmt.Fprintln(stderr, "repocheck:", err)
 		return 2
 	}
 	var rep *Report
@@ -117,13 +117,13 @@ func run(args []string, stdout, stderr io.Writer, sets []Set) int {
 		var changed []string
 		rep, changed, err = Fix(repo, sets, cfg, opt)
 		for _, p := range changed {
-			fmt.Fprintln(stderr, "groove: wrote", p)
+			fmt.Fprintln(stderr, "repocheck: wrote", p)
 		}
 	} else {
 		rep, err = Run(repo, sets, cfg, opt)
 	}
 	if err != nil {
-		fmt.Fprintln(stderr, "groove:", err)
+		fmt.Fprintln(stderr, "repocheck:", err)
 		return 2
 	}
 
@@ -131,7 +131,7 @@ func run(args []string, stdout, stderr io.Writer, sets []Set) int {
 		enc := json.NewEncoder(stdout)
 		enc.SetIndent("", "  ")
 		if err := enc.Encode(jsonReport(rep, *showWaived)); err != nil {
-			fmt.Fprintln(stderr, "groove:", err)
+			fmt.Fprintln(stderr, "repocheck:", err)
 			return 2
 		}
 	} else {
@@ -141,7 +141,7 @@ func run(args []string, stdout, stderr io.Writer, sets []Set) int {
 			}
 			fmt.Fprintln(stdout, format(res))
 		}
-		fmt.Fprintf(stderr, "groove: %d rules, %d errors, %d warnings, %d waived\n",
+		fmt.Fprintf(stderr, "repocheck: %d rules, %d errors, %d warnings, %d waived\n",
 			rep.Rules, rep.Errors, rep.Warnings, rep.Waived)
 	}
 	if rep.Failed() {

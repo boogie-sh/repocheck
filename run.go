@@ -1,4 +1,4 @@
-package groove
+package repocheck
 
 import (
 	"cmp"
@@ -9,9 +9,9 @@ import (
 	"time"
 )
 
-// ConfigRule is the ID groove reports its own configuration's problems under:
+// ConfigRule is the ID repocheck reports its own configuration's problems under:
 // a waiver of no known rule, an expired waiver, one that excuses nothing.
-const ConfigRule = "groove.config"
+const ConfigRule = "repocheck.config"
 
 // A Result is one finding of one rule, and the waiver that excuses it, if any.
 type Result struct {
@@ -113,7 +113,7 @@ func Run(r *Repo, sets []Set, cfg *Config, opt Options) (*Report, error) {
 			continue
 		}
 		cf := func(sev Severity, format string, args ...any) {
-			add(Result{Rule: ConfigRule, Set: "groove", Severity: sev,
+			add(Result{Rule: ConfigRule, Set: "repocheck", Severity: sev,
 				Finding: Finding{Path: ConfigFile, Line: w.line, Message: fmt.Sprintf(format, args...)}})
 		}
 		switch {

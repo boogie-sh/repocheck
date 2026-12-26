@@ -1,4 +1,4 @@
-package groove
+package repocheck
 
 import (
 	"bytes"
@@ -14,8 +14,8 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// ConfigFile is the repository's own groove configuration, at its root.
-const ConfigFile = ".groove.yaml"
+// ConfigFile is the repository's own repocheck configuration, at its root.
+const ConfigFile = ".repocheck.yaml"
 
 // Config is what a repository says about the rules: only where it departs from them.
 type Config struct {

@@ -19,8 +19,8 @@ const Dir = "docs/adr"
 
 // The index in Dir/README.md is the lines between these markers.
 const (
-	IndexBegin = "<!-- groove:adr-index -->"
-	IndexEnd   = "<!-- /groove:adr-index -->"
+	IndexBegin = "<!-- repocheck:adr-index -->"
+	IndexEnd   = "<!-- /repocheck:adr-index -->"
 )
 
 // Sections every ADR has, in this order, and the one it may add at the end.

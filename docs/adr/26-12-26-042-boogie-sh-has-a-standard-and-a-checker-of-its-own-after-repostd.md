@@ -15,7 +15,7 @@ distribution's sources are its recipes and profiles), Depot CI runners and Renov
 
 ## Decision
 
-- boogie-sh has its own framework and standard, groove, at github.com/boogie-sh/groove.
+- boogie-sh has its own framework and standard, repocheck, at github.com/boogie-sh/repocheck.
 - It keeps repostd's shape: rule IDs as the contract, waivers with reasons, checks over
   the files git lists, managed files, a test holding the written standard and the
   checks together, and repostd's ADR and design conventions
@@ -34,5 +34,5 @@ distribution's sources are its recipes and profiles), Depot CI runners and Renov
 
 ## Consequences
 
-- A rule repostd has and boogie-sh wants is written again here, in groove's terms.
-- groove holds itself to its own standard (`TestConforms`).
+- A rule repostd has and boogie-sh wants is written again here, in repocheck's terms.
+- repocheck holds itself to its own standard (`TestConforms`).

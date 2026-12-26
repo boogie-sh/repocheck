@@ -1,4 +1,4 @@
-module github.com/boogie-sh/groove
+module github.com/boogie-sh/repocheck
 
 go 1.26.8
 

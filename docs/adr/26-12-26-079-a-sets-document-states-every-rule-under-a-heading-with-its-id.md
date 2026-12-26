@@ -13,15 +13,15 @@ a test fails when the skill and the checks disagree.
 
 - Each set carries its document (`Set.Doc`; the shared set's is `rules/STANDARD.md`).
 - Every rule has a `### <ID>` heading there, and every such heading a rule.
-  `groovetest.CheckDoc` fails a set's tests when they differ.
+  `repochecktest.CheckDoc` fails a set's tests when they differ.
 - A rule that needs judgment is still a rule, with no check: it has an ID and a heading,
-  and `groove rules` marks it.
-- `groove doc` prints the documents, for a person or an agent.
+  and `repocheck rules` marks it.
+- `repocheck doc` prints the documents, for a person or an agent.
 
 ## Alternatives rejected
 
 - **An agent skill as the document.** It is one more format to keep in step, and a copy
-  in every repository; an agent can run `groove doc`.
+  in every repository; an agent can run `repocheck doc`.
 - **IDs cited inline in prose.** Harder to find, and file names such as `go.mod` have an
   ID's form.
 

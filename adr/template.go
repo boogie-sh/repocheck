@@ -38,7 +38,7 @@ What was deferred, the condition for revisiting it, and the issue that tracks it
 const Readme = `# Architecture decision records
 
 Decisions, their context, and the alternatives rejected. Follow ` + "`template.md`" + `; start
-one with ` + "`groove adr new \"The decision, as a sentence\"`" + `.
+one with ` + "`repocheck adr new \"The decision, as a sentence\"`" + `.
 
 - Write one only when a plausible alternative was rejected for a reason a reader would
   not guess, or something was deferred with a condition for revisiting it (and an
