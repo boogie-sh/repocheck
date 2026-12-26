@@ -1,6 +1,7 @@
 package groove_test
 
 import (
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -124,10 +125,11 @@ func TestRunAppliesAndSeverity(t *testing.T) {
 func TestValidate(t *testing.T) {
 	r := groovetest.Repo(nil)
 	for name, sets := range map[string][]groove.Set{
-		"bad id":     set(needsFile("License", "x")),
-		"duplicate":  {{Name: "a", Rules: []groove.Rule{needsFile("a.b")}}, {Name: "b", Rules: []groove.Rule{needsFile("a.b")}}},
-		"no check":   set(groove.Rule{ID: "a.b", Summary: "s"}),
-		"no summary": set(groove.Rule{ID: "a.b", Check: func(*groove.Repo) []groove.Finding { return nil }}),
+		"bad id":          set(needsFile("License", "x")),
+		"duplicate":       {{Name: "a", Rules: []groove.Rule{needsFile("a.b")}}, {Name: "b", Rules: []groove.Rule{needsFile("a.b")}}},
+		"fix, no check":   set(groove.Rule{ID: "a.b", Summary: "s", Fix: func(*groove.Repo) ([]groove.Edit, error) { return nil, nil }}),
+		"builtin command": {{Name: "a", Commands: map[string]groove.Command{"fix": {Summary: "s", Run: func(*groove.Repo, []string, io.Writer) error { return nil }}}}},
+		"no summary":      set(groove.Rule{ID: "a.b", Check: func(*groove.Repo) []groove.Finding { return nil }}),
 	} {
 		if _, err := groove.Run(r, sets, &groove.Config{}, groove.Options{}); err == nil {
 			t.Errorf("%s: no error", name)

@@ -91,7 +91,7 @@ func Run(r *Repo, sets []Set, cfg *Config, opt Options) (*Report, error) {
 			if len(opt.Only) > 0 && !slices.Contains(opt.Only, rule.ID) {
 				continue
 			}
-			if rule.Applies != nil && !rule.Applies(r) {
+			if rule.Check == nil || (rule.Applies != nil && !rule.Applies(r)) {
 				continue
 			}
 			rep.Rules++
@@ -100,7 +100,8 @@ func Run(r *Repo, sets []Set, cfg *Config, opt Options) (*Report, error) {
 				if f.Path == "." {
 					f.Path = ""
 				}
-				add(Result{Rule: rule.ID, Set: s.Name, Severity: rule.Severity, Finding: f})
+				sev := cmp.Or(f.Severity, rule.Severity, Error)
+				add(Result{Rule: rule.ID, Set: s.Name, Severity: sev, Finding: f})
 			}
 		}
 	}
