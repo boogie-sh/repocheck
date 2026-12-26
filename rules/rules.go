@@ -53,6 +53,7 @@ func Set() repocheck.Set {
 			// Code
 			codeTodoIssue,
 		},
+		Init: initFiles,
 		Commands: map[string]repocheck.Command{
 			"adr": {Summary: `adr new "The decision, as a sentence": start an ADR`, Run: adrCommand},
 		},

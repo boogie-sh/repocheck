@@ -160,15 +160,10 @@ func Fix(r *Repo, sets []Set, cfg *Config, opt Options) (*Report, []string, erro
 				return nil, nil, fmt.Errorf("fix %s: %w", rule.ID, err)
 			}
 			for _, e := range edits {
-				p := path.Clean(e.Path)
-				if p == "." || p == ".." || strings.HasPrefix(p, "../") || path.IsAbs(p) {
-					return nil, nil, fmt.Errorf("fix %s: edit outside the repository: %q", rule.ID, e.Path)
-				}
-				e.Path = p
-				if err := writeFile(r.Root, e); err != nil {
+				if err := writeEdit(r.Root, &e); err != nil {
 					return nil, nil, fmt.Errorf("fix %s: %w", rule.ID, err)
 				}
-				changed = append(changed, p)
+				changed = append(changed, e.Path)
 			}
 		}
 	}
@@ -187,4 +182,15 @@ func Fix(r *Repo, sets []Set, cfg *Config, opt Options) (*Report, []string, erro
 	}
 	rep, err = Run(r2, sets, cfg2, opt)
 	return rep, changed, err
+}
+
+// writeEdit applies one edit under root, refusing a path outside it, and leaves
+// e.Path clean.
+func writeEdit(root string, e *Edit) error {
+	p := path.Clean(e.Path)
+	if p == "." || p == ".." || strings.HasPrefix(p, "../") || path.IsAbs(p) {
+		return fmt.Errorf("edit outside the repository: %q", e.Path)
+	}
+	e.Path = p
+	return writeFile(root, *e)
 }

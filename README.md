@@ -6,8 +6,25 @@ framework that checks it, which a repository can extend with rules of its own.
 
 ## Use
 
+Start a repository, or bring an existing one in:
+
 ```sh
-go get -tool github.com/boogie-sh/repocheck/cmd/repocheck
+go install github.com/boogie-sh/repocheck/cmd/repocheck@latest
+repocheck init myproject     # or, in an existing repository's root: repocheck init
+boogie ci lock -repo <url>   # pin CI's systems: the one thing init leaves to you
+```
+
+`init` creates the directory and its git repository when there is none, writes the
+files the standard starts a repository with (`README.md`, `DESIGN.md`, `REVIEW.md`,
+`AGENTS.md`, `CLAUDE.md`, `.boogie/ci.yaml`) where they are missing, never over one
+that is there, then runs `fix` and reports what is left. In a Go module it adds
+repocheck as a tool (`-no-tool` not to), at the version it was installed as; one built
+from a checkout has no version to pin and adds nothing. It refuses a directory inside
+another repository.
+
+Then, in the repository:
+
+```sh
 go tool repocheck            # check: report findings; exit 1 on an unwaived error
 go tool repocheck fix        # apply the fixes rules have (managed files, the ADR index), then check
 go tool repocheck rules      # list every rule; judgment rules are marked
@@ -15,12 +32,10 @@ go tool repocheck doc        # print the standard
 go tool repocheck adr new "The decision, as a sentence"   # start an ADR
 ```
 
-Flags: `-C dir` (any directory in the work tree), `-json`, `-waived` (list waived
-findings too), `-only a.b,c.d`. Exit 0 when nothing unwaived is an error, 1 when
-something is, 2 when repocheck itself could not run.
-
-A new repository gets its managed files (`AGENTS.md`'s memory block, the ADR template
-and index) from `repocheck fix`; the rest of what the standard asks for it reports.
+(`repocheck` alone, outside a Go module.) Flags: `-C dir` (any directory in the work
+tree), `-json`, `-waived` (list waived findings too), `-only a.b,c.d`. Exit 0 when
+nothing unwaived is an error, 1 when something is, 2 when repocheck itself could not
+run.
 
 ## Waivers
 

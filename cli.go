@@ -6,17 +6,19 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 	"strings"
 )
 
 // Main is a repocheck command over the given rule sets: a repository's own program
 // passes the shared set and its own, and calls nothing else.
 //
-//	repocheck [check]   report findings; exit 1 on an unwaived error
-//	repocheck fix       apply the fixes rules have, then check again
-//	repocheck rules     list every rule
-//	repocheck doc       print the written standard of every set
-//	repocheck <name>    a command a set adds, such as adr
+//	repocheck [check]     report findings; exit 1 on an unwaived error
+//	repocheck fix         apply the fixes rules have, then check again
+//	repocheck init [dir]  start a repository in dir, or bring the one there in
+//	repocheck rules       list every rule
+//	repocheck doc         print the written standard of every set
+//	repocheck <name>      a command a set adds, such as adr
 func Main(sets ...Set) {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr, sets))
 }
@@ -30,6 +32,7 @@ func run(args []string, stdout, stderr io.Writer, sets []Set) int {
 	only := fl.String("only", "", "run only these rules (comma-separated IDs)")
 	fl.Usage = func() {
 		fmt.Fprintln(stderr, "usage: repocheck [flags] [check | fix | rules | doc]")
+		fmt.Fprintln(stderr, "       repocheck [flags] init [-no-tool] [dir]: start a repository in dir (-C's by default), or bring the one there in")
 		for _, s := range sets {
 			for name, c := range s.Commands {
 				fmt.Fprintf(stderr, "       repocheck [flags] %s ...: %s\n", name, c.Summary)
@@ -65,7 +68,19 @@ func run(args []string, stdout, stderr io.Writer, sets []Set) int {
 		fl.Usage()
 		return 2
 	}
-	if fl.NArg() > 1 {
+	target, noTool := *dir, false
+	if cmd == "init" {
+		ifl := flag.NewFlagSet("repocheck init", flag.ContinueOnError)
+		ifl.SetOutput(stderr)
+		ifl.BoolVar(&noTool, "no-tool", false, "do not add repocheck to a Go module's tools")
+		if err := ifl.Parse(fl.Args()[1:]); err != nil || ifl.NArg() > 1 {
+			fl.Usage()
+			return 2
+		}
+		if ifl.NArg() == 1 {
+			target = ifl.Arg(0)
+		}
+	} else if fl.NArg() > 1 {
 		fl.Usage()
 		return 2
 	}
@@ -102,25 +117,31 @@ func run(args []string, stdout, stderr io.Writer, sets []Set) int {
 	if *only != "" {
 		opt.Only = strings.Split(*only, ",")
 	}
-	repo, err := Open(*dir)
-	if err != nil {
-		fmt.Fprintln(stderr, "repocheck:", err)
-		return 2
-	}
-	cfg, err := LoadConfig(repo)
-	if err != nil {
-		fmt.Fprintln(stderr, "repocheck:", err)
-		return 2
-	}
 	var rep *Report
-	if cmd == "fix" {
+	var err error
+	if cmd == "init" {
 		var changed []string
-		rep, changed, err = Fix(repo, sets, cfg, opt)
+		rep, changed, err = Init(target, sets, opt, InitOptions{Tool: selfTool(noTool), Log: prefixed{stderr}})
 		for _, p := range changed {
 			fmt.Fprintln(stderr, "repocheck: wrote", p)
 		}
 	} else {
-		rep, err = Run(repo, sets, cfg, opt)
+		var repo *Repo
+		var cfg *Config
+		if repo, err = Open(*dir); err == nil {
+			cfg, err = LoadConfig(repo)
+		}
+		switch {
+		case err != nil:
+		case cmd == "fix":
+			var changed []string
+			rep, changed, err = Fix(repo, sets, cfg, opt)
+			for _, p := range changed {
+				fmt.Fprintln(stderr, "repocheck: wrote", p)
+			}
+		default:
+			rep, err = Run(repo, sets, cfg, opt)
+		}
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, "repocheck:", err)
@@ -205,4 +226,28 @@ func reason(res Result) string {
 		return ""
 	}
 	return res.Waived.Reason
+}
+
+// prefixed writes init's progress lines as repocheck's.
+type prefixed struct{ w io.Writer }
+
+func (p prefixed) Write(b []byte) (int, error) {
+	if _, err := io.WriteString(p.w, "repocheck: "+string(b)); err != nil {
+		return 0, err
+	}
+	return len(b), nil
+}
+
+// selfTool is this program as a Go tool, "package@version", for init to add to a Go
+// module; "" when it has no released version to pin (see Released).
+func selfTool(none bool) string {
+	bi, ok := debug.ReadBuildInfo()
+	if none || !ok || bi.Path == "" {
+		return ""
+	}
+	v := Released(bi.Main.Path)
+	if v == "" {
+		return ""
+	}
+	return bi.Path + "@" + v
 }

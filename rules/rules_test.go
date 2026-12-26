@@ -171,3 +171,37 @@ func TestAgentsMemory(t *testing.T) {
 	check(t, agentsMemory, map[string]string{"AGENTS.md": strings.Replace(own, "never in", "or in", 1)},
 		"AGENTS.md: the generated block between "+memoryBegin+" and "+memoryEnd+" is stale (repocheck fix regenerates it)")
 }
+
+// TestInit holds the files init starts a repository with to the standard: all that is
+// left is the lock, which needs boogie and a store.
+func TestInit(t *testing.T) {
+	for _, tc := range []struct {
+		name, gomod, run string
+	}{
+		{"plain", "", "go run github.com/boogie-sh/repocheck/cmd/repocheck@latest"},
+		{"module", "module example.com/m\n\ngo 1.26\n", "go test ./...\n      go run github.com/boogie-sh/repocheck/cmd/repocheck@latest"},
+		{"tool", "module example.com/m\n\ngo 1.26\n\ntool github.com/boogie-sh/repocheck/cmd/repocheck\n", "go test ./...\n      go tool repocheck\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			if tc.gomod != "" {
+				os.WriteFile(filepath.Join(dir, "go.mod"), []byte(tc.gomod), 0o644)
+			}
+			rep, _, err := repocheck.Init(dir, []repocheck.Set{Set()}, repocheck.Options{}, repocheck.InitOptions{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var left []string
+			for _, res := range rep.Results {
+				left = append(left, res.Rule)
+			}
+			if !slices.Equal(left, []string{"ci.lock"}) {
+				t.Errorf("left: %v", left)
+			}
+			b, _ := os.ReadFile(filepath.Join(dir, ".boogie/ci.yaml"))
+			if !strings.Contains(string(b), tc.run) {
+				t.Errorf("ci.yaml runs:\n%s", b)
+			}
+		})
+	}
+}

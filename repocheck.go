@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"io"
 	"regexp"
+	"runtime/debug"
+	"strings"
 )
 
 // Severity is how a finding counts: an error fails the run, a warning does not. The
@@ -85,6 +87,10 @@ type Set struct {
 	Doc      string
 	Rules    []Rule
 	Commands map[string]Command
+	// Init, when set, returns the files the set starts a repository with, such as a
+	// first DESIGN.md. repocheck init writes each one that is missing, and never one
+	// that is there; the rules' fixes then write the rest.
+	Init func(r *Repo) ([]Edit, error)
 }
 
 var idPattern = regexp.MustCompile(`^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$`)
@@ -93,7 +99,7 @@ var idPattern = regexp.MustCompile(`^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$`)
 func ValidID(id string) bool { return idPattern.MatchString(id) }
 
 // builtin are repocheck's own command names, which a set cannot take.
-var builtin = map[string]bool{"check": true, "fix": true, "rules": true, "doc": true}
+var builtin = map[string]bool{"check": true, "fix": true, "init": true, "rules": true, "doc": true}
 
 // validate checks the sets together: well-formed, unique IDs and command names, and a
 // summary for every rule. A set's mistakes are the program's, not the repository's.
@@ -130,4 +136,39 @@ func validate(sets []Set) error {
 		}
 	}
 	return nil
+}
+
+// Released is the version of module this program was built with, from the module
+// proxy ("v1.2.0", or a pseudo-version) and so one a repository can pin; "" when the
+// program was built from a work tree (go build, go run in a checkout), whose
+// VCS-stamped version names a commit that may exist nowhere else.
+func Released(module string) string {
+	bi, ok := debug.ReadBuildInfo()
+	if !ok {
+		return ""
+	}
+	if bi.Main.Path == module {
+		for _, s := range bi.Settings {
+			if strings.HasPrefix(s.Key, "vcs.") {
+				return ""
+			}
+		}
+		return released(bi.Main.Version)
+	}
+	for _, d := range bi.Deps {
+		if d.Path == module {
+			if d.Replace != nil {
+				return ""
+			}
+			return released(d.Version)
+		}
+	}
+	return ""
+}
+
+func released(v string) string {
+	if v == "" || strings.HasPrefix(v, "(") || strings.Contains(v, "+") {
+		return ""
+	}
+	return v
 }

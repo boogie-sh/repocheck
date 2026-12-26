@@ -11,6 +11,7 @@ standard; a repository adds its own. Why it is built this way is in the ADRs
 | `config.go` | `.repocheck.yaml` and waivers |
 | `run.go` | Run (check) and Fix |
 | `managed.go` | ManagedFile, ManagedBlock |
+| `init.go` | Init: start a repository, or bring one in |
 | `cli.go` | Main: the command |
 | `repochecktest/` | helpers for testing sets |
 | `adr/` | ADRs: parse, index, IDs, the template |
@@ -82,9 +83,26 @@ numbered ADRs come first and dated ones follow in date order. `adr.NewID` draws 
 three digits at random among those free for the day. `repocheck adr new` writes the ADR
 from the template, Proposed and dated today, and regenerates the index.
 
+## Init
+
+`Init` resolves dir and refuses one below a work tree's root (`git rev-parse
+--show-toplevel`, both sides through `EvalSymlinks`); a directory in no work tree is
+created and gets `git init -b main`. In a Go module it adds `InitOptions.Tool` with `go
+get -tool`, unless go.mod already lists the package. It then opens the repository and
+writes each set's `Init` edits whose path does not exist on disk (an ignored file counts
+as there), through the same path check as `Fix`, and runs `Fix`. The tool comes first so
+that a set's files can depend on it: the shared set's `.boogie/ci.yaml` runs `go tool
+repocheck` only where go.mod lists it.
+
+The command passes `selfTool`: the main package at `Released(module)`, the version the
+program was built as from the module proxy. A program built in a work tree carries
+`vcs.*` build settings and a stamped version (`+dirty`, or a commit that may be
+nowhere else), and `Released` gives "" for it, so nothing is pinned to it.
+
 ## The command
 
-`repocheck [flags] [check | fix | rules | doc | <set command> ...]`. Text output is one
-line a finding, `path:line: severity [rule] message`, and a summary on stderr; `-json`
-prints the report as one object. Exit status: 0 clean, 1 an unwaived error, 2 repocheck
-could not run (bad flags, sets or configuration, not a git work tree).
+`repocheck [flags] [check | fix | init [-no-tool] [dir] | rules | doc | <set command>
+...]`. Text output is one line a finding, `path:line: severity [rule] message`, and a
+summary on stderr; `-json` prints the report as one object. Exit status: 0 clean, 1 an
+unwaived error, 2 repocheck could not run (bad flags, sets or configuration, not a git
+work tree, or for init a directory inside another repository).

@@ -18,6 +18,9 @@ Each kind of document has one job:
 | `.boogie/ci.yaml` | CI: the targets, the packages they run with, and the events that run them (`ci.*`) |
 | GitHub issues | What comes next: plans, bugs, milestones, in the repository the code is in; tracked in boogie-sh's organization projects |
 
+`repocheck init` starts a repository with a first version of each of these documents
+and `.boogie/ci.yaml`, written only where missing, and the managed files.
+
 ## Documents
 
 ### docs.no-plans
