@@ -181,11 +181,14 @@ like any other.
 
 ### ci.workflow
 
-`.github/workflows/boogie-ci.yml` is the standard's adapter, which `repocheck fix` writes:
-it readies the runner for boogie's sandbox, gets boogie from the boogie package of the
-lock's index, restores the cache, and runs `boogie ci event github:<event>` with every
-secret in `BOOGIE_CI_SECRETS` on that one step. What CI runs is changed in
-`.boogie/ci.yaml`, never in the workflow.
+`.github/workflows/boogie-ci.yml` is the standard's adapter, which `repocheck fix` writes
+from `.boogie/ci.yaml`: one step, `uses: boogie-sh/ci@v1`, with in its `env` each
+secret the targets name (`NAME: ${{ secrets.NAME }}`) and no other. The action checks
+the repository out, readies the runner for boogie's sandbox, gets boogie from the boogie
+package of the lock's index, restores the cache, and runs `boogie ci event
+github:<event>`, which gives each target only the variables its `env` lists. A secret is
+named once, in `.boogie/ci.yaml`; what CI runs is changed there, never in the workflow,
+and how the runner is readied, in boogie-sh/ci.
 
 ## repocheck
 

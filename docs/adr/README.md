@@ -26,5 +26,6 @@ one with `repocheck adr new "The decision, as a sentence"`.
 | [26-12-26-714](26-12-26-714-repocheck-init-starts-a-repository-or-brings-one-in-and-never-writes-over-a-file.md) | repocheck init starts a repository or brings one in, and never writes over a file | Proposed |
 | [26-12-26-992](26-12-26-992-decisions-are-adrs-and-the-design-is-design-md-in-repostds-format.md) | Decisions are ADRs and the design is DESIGN.md, in repostd's format | Accepted |
 | [26-12-26-993](26-12-26-993-a-repository-moves-to-a-new-standard-when-it-bumps-the-module.md) | A repository moves to a new standard when it bumps the module | Superseded by 26-12-27-342 |
+| [26-12-27-115](26-12-27-115-the-ci-workflow-uses-the-boogie-sh-ci-action-and-names-each-secret.md) | The CI workflow uses the boogie-sh/ci action and names each secret | Proposed |
 | [26-12-27-342](26-12-27-342-a-repository-fails-its-check-when-its-repocheck-is-not-the-latest.md) | A repository fails its check when its repocheck is not the latest | Proposed |
 <!-- /repocheck:adr-index -->

@@ -10,7 +10,7 @@ standard; a repository adds its own. Why it is built this way is in the ADRs
 | `repo.go` | Repo: the files git lists, read through an `fs.FS` |
 | `config.go` | `.repocheck.yaml` and waivers |
 | `run.go` | Run (check) and Fix |
-| `managed.go` | ManagedFile, ManagedBlock |
+| `managed.go` | ManagedFile, GeneratedFile, ManagedBlock |
 | `init.go` | Init: start a repository, or bring one in |
 | `cli.go` | Main: the command |
 | `repochecktest/` | helpers for testing sets |
@@ -63,6 +63,8 @@ excused nothing a warning. Results are sorted by path, line and rule.
 managed file is a rule like any other:
 
 - `ManagedFile`: the file is exactly the standard's bytes; the fix writes them.
+- `GeneratedFile`: the file is exactly what a function makes of the repository (the CI
+  workflow, from `.boogie/ci.yaml`'s secrets); the fix writes it.
 - `ManagedBlock`: the lines between two marker lines are what a function renders (the
   ADR index, AGENTS.md's memory block); the fix rewrites them, or writes an initial
   file around the markers when there is none.
