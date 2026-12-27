@@ -37,6 +37,21 @@ tree), `-json`, `-waived` (list waived findings too), `-only a.b,c.d`. Exit 0 wh
 nothing unwaived is an error, 1 when something is, 2 when repocheck itself could not
 run.
 
+## Staying on the latest
+
+A repository runs the latest repocheck: the check fails (`repocheck.latest`) when the
+version its `go.mod` or `.boogie/ci.yaml` pins is older than the newest Go finds for
+github.com/boogie-sh/repocheck. Nothing upgrades on its own; the failure says what to
+run:
+
+```sh
+go get -tool github.com/boogie-sh/repocheck/cmd/repocheck@<latest>
+go tool repocheck fix        # then resolve what the new standard still reports, and commit
+```
+
+The check needs to reach the module (the network, or `GOPRIVATE` and git's credentials
+while it is private); when it cannot, it fails and says so.
+
 ## Waivers
 
 A repository departs from a rule only in `.repocheck.yaml`, at its root:

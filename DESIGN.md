@@ -67,6 +67,18 @@ managed file is a rule like any other:
   ADR index, AGENTS.md's memory block); the fix rewrites them, or writes an initial
   file around the markers when there is none.
 
+## The latest repocheck
+
+`repocheck.latest` (`rules/latest.go`) is the one check that reaches outside the
+repository. Its pins are go.mod's requirement of the module, parsed with
+`golang.org/x/mod/modfile` (none in repocheck's own module, or one that replaces it),
+and each `go run …/cmd/repocheck@<version>` line of `.boogie/ci.yaml` other than
+`@latest`. The latest is `go list -m <module>@latest`, run in the temporary directory
+with `GOWORK=off` so no module or workspace changes the answer, once a check. A pin
+below it in semver order, or not a valid version, is a finding at its line, which names
+the commands that move it: `go get -tool` when go.mod lists the tool. A pin past the
+latest (a commit after the newest release) is current. Tests replace `latestVersion`.
+
 ## Waivers
 
 `.repocheck.yaml` is parsed strictly (an unknown key is an error), each waiver checked for

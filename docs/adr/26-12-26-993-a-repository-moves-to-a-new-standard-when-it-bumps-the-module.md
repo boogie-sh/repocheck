@@ -1,6 +1,6 @@
 # 26-12-26-993 — A repository moves to a new standard when it bumps the module
 
-- **Status**: Proposed
+- **Status**: Superseded by 26-12-27-342
 - **Date**: 2026-12-26
 
 ## Context

@@ -186,3 +186,17 @@ it readies the runner for boogie's sandbox, gets boogie from the boogie package 
 lock's index, restores the cache, and runs `boogie ci event github:<event>` with every
 secret in `BOOGIE_CI_SECRETS` on that one step. What CI runs is changed in
 `.boogie/ci.yaml`, never in the workflow.
+
+## repocheck
+
+### repocheck.latest
+
+A repository runs the latest repocheck: the version its `go.mod` requires, and any
+`go run github.com/boogie-sh/repocheck/cmd/repocheck@<version>` in `.boogie/ci.yaml`,
+is the newest Go finds for the module (`go list -m github.com/boogie-sh/repocheck@latest`).
+A repository on an older one fails, so every repository is held to the standard as it
+is now, and the failure says what to run. Nothing upgrades on its own: moving to the
+new version (`go get -tool github.com/boogie-sh/repocheck/cmd/repocheck@<latest>`, then
+`go tool repocheck fix`) and resolving what the new standard reports is a commit, by
+whoever watches the repository's CI. A `go run …@latest` is current by definition. When
+Go cannot reach the module, the check fails and says so.

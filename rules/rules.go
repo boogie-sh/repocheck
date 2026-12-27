@@ -52,6 +52,8 @@ func Set() repocheck.Set {
 			ciWorkflowRule,
 			// Code
 			codeTodoIssue,
+			// repocheck
+			repocheckLatest,
 		},
 		Init: initFiles,
 		Commands: map[string]repocheck.Command{
