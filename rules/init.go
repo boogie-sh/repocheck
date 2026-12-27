@@ -54,7 +54,7 @@ func ciStarter(goModule, goTool bool) string {
 		run += "      go run " + module + "/cmd/repocheck@" + version() + "\n"
 	}
 	return `# CI (the standard's ci.* rules): boogie ci check runs it here as CI does.
-packages: [git~user, go~user]
+packages: [git~user, golang~user]
 cache: [/root/go, /root/.cache]   # Go's modules and build cache
 targets:
   check:
